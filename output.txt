@@ -1,0 +1,246 @@
+──────────────────────────────────────────────────────────────
+  🏬  SHOPIQ — ML PIPELINE OUTPUT
+──────────────────────────────────────────────────────────────
+
+  STEP 1 · DATA LOADED
+  Rows        : 984
+  Features    : Age | Annual Income (k$) | Spending Score (1-100)
+
+  First 5 rows:
+ Age  Annual Income (k$)  Spending Score (1-100)
+39.0                59.9                    58.0
+34.0                48.4                    37.0
+40.0                70.5                    26.0
+47.0                81.1                    30.0
+33.0                42.1                    58.0
+──────────────────────────────────────────────────────────────
+
+  STEP 2 · STANDARDIZATION
+  Each feature scaled to mean=0, std=1 so K-Means distance is fair.
+
+  Feature                           Mean before  Std before  Mean after  Std after
+  ──────────────────────────────── ────────────  ──────────  ──────────  ─────────
+  Age                                     38.96       13.41     -0.0000     1.0005
+  Annual Income (k$)                      57.33       28.65      0.0000     1.0005
+  Spending Score (1-100)                  42.59       20.11     -0.0000     1.0005
+──────────────────────────────────────────────────────────────
+
+  STEP 3 · PCA  (visualization only — clustering uses full 3D data)
+  PC1   91.3%  ████████████████████████████████████
+  PC2    6.2%  ██
+
+  97.5% of variance captured  |  2.5% lost in 2D projection
+
+  PC1 weights:
+    Age                              +0.5824  ▶▶▶▶▶▶▶▶▶▶▶
+    Annual Income (k$)               +0.5847  ▶▶▶▶▶▶▶▶▶▶▶
+    Spending Score (1-100)           -0.5647  ◀◀◀◀◀◀◀◀◀◀◀
+
+  PC2 weights:
+    Age                              +0.4385  ▶▶▶▶▶▶▶▶
+    Annual Income (k$)               +0.3590  ▶▶▶▶▶▶▶
+    Spending Score (1-100)           +0.8239  ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶
+──────────────────────────────────────────────────────────────
+
+  STEP 4 · AUTO K SELECTION  (silhouette method, k=2 to 10)
+
+     k   Silhouette     Inertia  Bar
+  ────  ───────────  ──────────  ──────────────────────────────
+     2       0.5715     1019.14  ██████████████████████  ◀── CHOSEN
+     3       0.4841      593.27  ███████████████████
+     4       0.3808      436.14  ███████████████
+     5       0.3290      373.17  █████████████
+     6       0.3263      320.15  █████████████
+     7       0.3212      274.62  ████████████
+     8       0.3254      237.34  █████████████
+     9       0.3189      216.23  ████████████
+    10       0.3070      201.28  ████████████
+
+  ✅  Best k = 2  (silhouette 0.5715)
+──────────────────────────────────────────────────────────────
+
+  STEP 5 · K-MEANS  (k=2)
+  Inertia    : 1019.14
+  Iterations : 8
+
+  Centroids (original scale)  —  income threshold $67.8k  |  spending 35.6
+  Cluster      Avg Age   Avg Income   Avg Spend   Segment
+  ────────── ───────── ──────────── ───────────   ──────────────────────────
+  Cl.0            32.1       41.5k        53.1   → Trend Chasers
+  Cl.1            55.0       94.2k        18.1   → Careful Spenders
+──────────────────────────────────────────────────────────────
+
+  STEP 6 · SEGMENT RULES
+
+  ┌──────────────────────────────────┬────────────────────────────┐
+  │ Centroid condition               │ Segment assigned           │
+  ├──────────────────────────────────┼────────────────────────────┤
+  │ Income ≥ mean  &  Spend ≥ mean   │ 👑  VIP Shoppers           │
+  │ Income ≥ mean  &  Spend < mean   │ 💼  Careful Spenders       │
+  │ Income < mean  &  Spend ≥ mean   │ 🔥  Trend Chasers          │
+  │ Income < mean  &  Spend < mean   │ 🛒  Occasional Visitors    │
+  │ 2nd cluster same quadrant        │ 💎  High-Value Regulars    │
+  │ 3rd cluster same quadrant        │ 🌱  Emerging Spenders      │
+  └──────────────────────────────────┴────────────────────────────┘
+──────────────────────────────────────────────────────────────
+
+  STEP 7 · CLUSTER × SEGMENT MATRIX  (no ground truth — unsupervised)
+
+              Careful Spenders      Trend Chasers         
+  ────────────────────────────────────────────────────────
+  Cluster 0   ·                     688 ◀                 
+  Cluster 1   296 ◀                 ·                     
+──────────────────────────────────────────────────────────────
+
+  STEP 8 · QUALITY METRICS
+
+  ┌──────────────────────────┬────────────┬──────────────────────────────┐
+  │ Metric                   │   Score    │ Guide                        │
+  ├──────────────────────────┼────────────┼──────────────────────────────┤
+  │ Silhouette               │   0.5715   │ Higher → better separation   │
+  │ Davies-Bouldin           │   0.6423   │ Lower  → tighter clusters    │
+  │ Calinski-Harabasz        │  1862.41   │ Higher → denser clusters     │
+  └──────────────────────────┴────────────┴──────────────────────────────┘
+──────────────────────────────────────────────────────────────
+
+  STEP 9 · FINAL SEGMENT SUMMARY
+
+  Segment                        N      %    Age    Income    Spend
+  ────────────────────────── ─────  ─────  ─────  ────────  ───────
+  Trend Chasers                688  69.9%   32.1     41.5k     53.1
+  Careful Spenders             296  30.1%   55.0     94.2k     18.1
+──────────────────────────────────────────────────────────────
+  ✅  DONE — results sent to browser
+
+
+
+
+
+
+
+──────────────────────────────────────────────────────────────
+  🏬  SHOPIQ — ML PIPELINE OUTPUT
+──────────────────────────────────────────────────────────────
+
+  STEP 1 · DATA LOADED
+  Rows        : 200
+  Features    : Age | Annual Income (k$) | Spending Score (1-100)
+
+  First 5 rows:
+ Age  Annual Income (k$)  Spending Score (1-100)
+  19                  15                      39
+  21                  15                      81
+  20                  16                       6
+  23                  16                      77
+  31                  17                      40
+──────────────────────────────────────────────────────────────
+
+  STEP 2 · STANDARDIZATION
+  Each feature scaled to mean=0, std=1 so K-Means distance is fair.
+
+  Feature                           Mean before  Std before  Mean after  Std after
+  ──────────────────────────────── ────────────  ──────────  ──────────  ─────────
+  Age                                     38.85       13.97     -0.0000     1.0025
+  Annual Income (k$)                      60.56       26.26     -0.0000     1.0025
+  Spending Score (1-100)                  50.20       25.82     -0.0000     1.0025
+──────────────────────────────────────────────────────────────
+
+  STEP 3 · PCA  (visualization only — clustering uses full 3D data)
+  PC1   44.3%  █████████████████
+  PC2   33.3%  █████████████
+
+  77.6% of variance captured  |  22.4% lost in 2D projection
+
+  PC1 weights:
+    Age                              +0.7064  ▶▶▶▶▶▶▶▶▶▶▶▶▶▶
+    Annual Income (k$)               -0.0480  ◀
+    Spending Score (1-100)           -0.7062  ◀◀◀◀◀◀◀◀◀◀◀◀◀◀
+
+  PC2 weights:
+    Age                              +0.0301  ▶
+    Annual Income (k$)               +0.9988  ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶
+    Spending Score (1-100)           -0.0378  ◀
+──────────────────────────────────────────────────────────────
+
+  STEP 4 · AUTO K SELECTION  (silhouette method, k=2 to 10)
+
+     k   Silhouette     Inertia  Bar
+  ────  ───────────  ──────────  ──────────────────────────────
+     2       0.3355      389.39  █████████████
+     3       0.3578      295.21  ██████████████
+     4       0.4040      205.23  ████████████████
+     5       0.4166      168.25  ████████████████
+     6       0.4284      133.87  █████████████████  ◀── CHOSEN
+     7       0.4172      117.01  ████████████████
+     8       0.4082      103.87  ████████████████
+     9       0.4177       93.09  ████████████████
+    10       0.4066       82.39  ████████████████
+
+  ✅  Best k = 6  (silhouette 0.4284)
+──────────────────────────────────────────────────────────────
+
+  STEP 5 · K-MEANS  (k=6)
+  Inertia    : 133.87
+  Iterations : 6
+
+  Centroids (original scale)  —  income threshold $56.4k  |  spending 48.9
+  Cluster      Avg Age   Avg Income   Avg Spend   Segment
+  ────────── ───────── ──────────── ───────────   ──────────────────────────
+  Cl.0            56.3       54.3k        49.1   → Trend Chasers
+  Cl.1            26.8       57.1k        48.1   → Careful Spenders
+  Cl.2            41.9       88.9k        17.0   → Emerging Spenders
+  Cl.3            32.7       86.5k        82.1   → VIP Shoppers
+  Cl.4            25.0       25.3k        77.6   → High-Value Regulars
+  Cl.5            45.5       26.3k        19.4   → Occasional Visitors
+──────────────────────────────────────────────────────────────
+
+  STEP 6 · SEGMENT RULES
+
+  ┌──────────────────────────────────┬────────────────────────────┐
+  │ Centroid condition               │ Segment assigned           │
+  ├──────────────────────────────────┼────────────────────────────┤
+  │ Income ≥ mean  &  Spend ≥ mean   │ 👑  VIP Shoppers           │
+  │ Income ≥ mean  &  Spend < mean   │ 💼  Careful Spenders       │
+  │ Income < mean  &  Spend ≥ mean   │ 🔥  Trend Chasers          │
+  │ Income < mean  &  Spend < mean   │ 🛒  Occasional Visitors    │
+  │ 2nd cluster same quadrant        │ 💎  High-Value Regulars    │
+  │ 3rd cluster same quadrant        │ 🌱  Emerging Spenders      │
+  └──────────────────────────────────┴────────────────────────────┘
+──────────────────────────────────────────────────────────────
+
+  STEP 7 · CLUSTER × SEGMENT MATRIX  (no ground truth — unsupervised)
+
+              Careful Spenders      Emerging Spenders     High-Value Regulars   Occasional Visitors   Trend Chasers         VIP Shoppers          
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Cluster 0   ·                     ·                     ·                     ·                     45 ◀                  ·                     
+  Cluster 1   39 ◀                  ·                     ·                     ·                     ·                     ·                     
+  Cluster 2   ·                     33 ◀                  ·                     ·                     ·                     ·                     
+  Cluster 3   ·                     ·                     ·                     ·                     ·                     39 ◀                  
+  Cluster 4   ·                     ·                     23 ◀                  ·                     ·                     ·                     
+  Cluster 5   ·                     ·                     ·                     21 ◀                  ·                     ·                     
+──────────────────────────────────────────────────────────────
+
+  STEP 8 · QUALITY METRICS
+
+  ┌──────────────────────────┬────────────┬──────────────────────────────┐
+  │ Metric                   │   Score    │ Guide                        │
+  ├──────────────────────────┼────────────┼──────────────────────────────┤
+  │ Silhouette               │   0.4284   │ Higher → better separation   │
+  │ Davies-Bouldin           │   0.8254   │ Lower  → tighter clusters    │
+  │ Calinski-Harabasz        │   135.10   │ Higher → denser clusters     │
+  └──────────────────────────┴────────────┴──────────────────────────────┘
+──────────────────────────────────────────────────────────────
+
+  STEP 9 · FINAL SEGMENT SUMMARY
+
+  Segment                        N      %    Age    Income    Spend
+  ────────────────────────── ─────  ─────  ─────  ────────  ───────
+  Trend Chasers                 45  22.5%   56.3     54.3k     49.1
+  Careful Spenders              39  19.5%   26.8     57.1k     48.1
+  Emerging Spenders             33  16.5%   41.9     88.9k     17.0
+  VIP Shoppers                  39  19.5%   32.7     86.5k     82.1
+  High-Value Regulars           23  11.5%   25.0     25.3k     77.6
+  Occasional Visitors           21  10.5%   45.5     26.3k     19.4
+──────────────────────────────────────────────────────────────
+  ✅  DONE — results sent to browser
+  

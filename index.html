@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>ShopIQ — Mall Intelligence</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --ink: #1c1917;
+        --paper: #faf7f2;
+        --cream: #f0ebe1;
+        --warm: #e8dfd0;
+        --gold: #b8860b;
+        --gold-light: #d4a017;
+        --gold-pale: #fdf6e3;
+        --blue: #2b5ba8;
+        --red: #c0392b;
+        --green: #1a7a4a;
+        --purple: #6b3fa0;
+        --teal: #0e7490;
+        --orange: #c05621;
+        --mid: #6b6560;
+        --light: #9e9890;
+        --border: #ddd8ce;
+        --shadow: 0 1px 12px rgba(28, 25, 23, 0.08);
+        --shadow-lg: 0 4px 32px rgba(28, 25, 23, 0.14);
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "DM Sans", sans-serif;
+        min-height: 100vh;
+      }
+
+      /* ── NAV ── */
+      nav {
+        padding: 14px 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--ink);
+        color: #fff;
+        position: sticky;
+        top: 0;
+        z-index: 200;
+      }
+      .logo {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.4rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .logo span {
+        color: var(--gold-light);
+      }
+      .nav-tag {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        opacity: 0.45;
+        margin-top: 2px;
+      }
+      #nav-status {
+        font-size: 0.72rem;
+        padding: 5px 14px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: rgba(255, 255, 255, 0.55);
+        letter-spacing: 0.04em;
+      }
+      #nav-status.live {
+        border-color: #1a7a4a;
+        color: #4ade80;
+        background: rgba(26, 122, 74, 0.15);
+      }
+
+      /* ── HERO ── */
+      .hero {
+        text-align: center;
+        padding: 80px 24px 56px;
+        background: linear-gradient(180deg, var(--ink) 0%, #2d2926 100%);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      }
+      .hero-eyebrow {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--gold-light);
+        margin-bottom: 18px;
+        position: relative;
+      }
+      .hero h1 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(2.6rem, 6vw, 4.2rem);
+        font-weight: 700;
+        line-height: 1.08;
+        margin-bottom: 18px;
+        position: relative;
+      }
+      .hero h1 em {
+        font-style: italic;
+        color: var(--gold-light);
+      }
+      .hero p {
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.55);
+        max-width: 480px;
+        margin: 0 auto 40px;
+        line-height: 1.75;
+        position: relative;
+      }
+
+      /* ── UPLOAD ── */
+      .upload-wrap {
+        max-width: 560px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .drop-zone {
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        padding: 32px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.25s;
+        background: rgba(255, 255, 255, 0.04);
+        position: relative;
+      }
+      .drop-zone:hover,
+      .drop-zone.drag {
+        border-color: var(--gold-light);
+        background: rgba(212, 160, 23, 0.08);
+      }
+      .drop-zone input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+      }
+      .drop-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        display: block;
+      }
+      .drop-title {
+        font-size: 0.9rem;
+        color: #fff;
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+      .drop-hint {
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.35);
+        line-height: 1.6;
+      }
+      .file-chosen {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0 0;
+        padding: 8px 14px;
+        background: rgba(212, 160, 23, 0.12);
+        border-radius: 8px;
+        font-size: 0.76rem;
+        color: var(--gold-light);
+        border: 1px solid rgba(212, 160, 23, 0.3);
+      }
+      .file-chosen.show {
+        display: flex;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 32px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        transition: all 0.2s;
+      }
+      .btn-gold {
+        background: var(--gold-light);
+        color: var(--ink);
+      }
+      .btn-gold:hover {
+        background: #c49015;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 20px rgba(212, 160, 23, 0.4);
+      }
+      .btn-gold:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      .btn-dark {
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 10px 20px;
+        font-size: 0.78rem;
+      }
+      .btn-dark:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+      }
+      .btn-sm {
+        padding: 8px 18px;
+        font-size: 0.76rem;
+      }
+
+      .upload-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .sep-text {
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.25);
+      }
+
+      .err-box {
+        display: none;
+        margin-top: 12px;
+        padding: 11px 16px;
+        border-radius: 9px;
+        background: rgba(192, 57, 43, 0.15);
+        border: 1px solid rgba(192, 57, 43, 0.35);
+        font-size: 0.78rem;
+        color: #fca5a5;
+        line-height: 1.5;
+        text-align: left;
+      }
+      .err-box.show {
+        display: block;
+      }
+
+      /* ── PROGRESS BAR ── */
+      #prog {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: var(--gold-light);
+        width: 0;
+        transition: width 0.3s;
+        z-index: 999;
+        display: none;
+      }
+
+      /* ── MAIN DASHBOARD ── */
+      main {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 56px 24px 96px;
+        display: flex;
+        flex-direction: column;
+        gap: 64px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* Section */
+      .sec-label {
+        font-size: 0.62rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--gold);
+        margin-bottom: 8px;
+      }
+      .sec-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 10px;
+      }
+      .sec-desc {
+        font-size: 0.87rem;
+        color: var(--mid);
+        line-height: 1.7;
+        max-width: 580px;
+        margin-bottom: 28px;
+      }
+
+      /* ── K BANNER ── */
+      .k-banner {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 20px 28px;
+        background: var(--gold-pale);
+        border: 1px solid #ddd0a0;
+        border-radius: 14px;
+        flex-wrap: wrap;
+      }
+      .k-big {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--gold);
+        line-height: 1;
+        min-width: 52px;
+        text-align: center;
+      }
+      .k-text {
+        flex: 1;
+        min-width: 200px;
+      }
+      .k-text h4 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .k-text p {
+        font-size: 0.78rem;
+        color: var(--mid);
+        line-height: 1.55;
+      }
+
+      /* ── INSIGHTS ── */
+      .insight-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .insight-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 16px 20px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        transition: box-shadow 0.2s;
+      }
+      .insight-item:hover {
+        box-shadow: var(--shadow-lg);
+      }
+      .insight-n {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .insight-txt {
+        font-size: 0.88rem;
+        color: var(--mid);
+        line-height: 1.65;
+      }
+      .insight-txt strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      /* ── SEGMENT CARDS ── */
+      .seg-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+        gap: 20px;
+      }
+      .seg-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: all 0.25s;
+      }
+      .seg-card:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px);
+      }
+      .seg-bar {
+        height: 5px;
+      }
+      .seg-top {
+        padding: 20px 22px 16px;
+      }
+      .seg-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+      .seg-emoji {
+        font-size: 2rem;
+        line-height: 1;
+      }
+      .seg-pct {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        text-align: right;
+        line-height: 1;
+      }
+      .seg-pct-lbl {
+        font-size: 0.6rem;
+        color: var(--light);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+      }
+      .seg-name {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+      .seg-tagline {
+        font-size: 0.76rem;
+        color: var(--mid);
+        font-style: italic;
+      }
+      .seg-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+      .seg-stat {
+        padding: 12px 14px;
+        text-align: center;
+        border-right: 1px solid var(--border);
+      }
+      .seg-stat:last-child {
+        border-right: none;
+      }
+      .seg-stat-v {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+      .seg-stat-l {
+        font-size: 0.59rem;
+        color: var(--light);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-top: 2px;
+      }
+      .seg-body {
+        padding: 18px 22px;
+      }
+      .seg-why {
+        font-size: 0.8rem;
+        color: var(--mid);
+        line-height: 1.65;
+        padding: 11px 14px;
+        background: var(--cream);
+        border-radius: 9px;
+        border-left: 3px solid;
+        margin-bottom: 14px;
+      }
+      .seg-do-lbl {
+        font-size: 0.62rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--light);
+        margin-bottom: 8px;
+      }
+      .seg-action {
+        display: flex;
+        gap: 9px;
+        font-size: 0.79rem;
+        color: var(--mid);
+        line-height: 1.5;
+        margin-bottom: 7px;
+      }
+      .seg-action:last-child {
+        margin-bottom: 0;
+      }
+      .seg-adot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 6px;
+      }
+      .seg-foot {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 14px 22px;
+        background: var(--cream);
+        border-top: 1px solid var(--border);
+        gap: 12px;
+      }
+      .seg-foot-lbl {
+        font-size: 0.59rem;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--light);
+        margin-bottom: 3px;
+      }
+      .seg-foot-val {
+        font-size: 0.73rem;
+        color: var(--mid);
+        line-height: 1.4;
+      }
+
+      /* ── CHARTS ── */
+      .chart-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      @media (max-width: 680px) {
+        .chart-grid,
+        .seg-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .chart-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+      .chart-hed {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+      .chart-sub {
+        font-size: 0.72rem;
+        color: var(--light);
+        margin-bottom: 16px;
+        line-height: 1.4;
+      }
+      .chart-box {
+        position: relative;
+        width: 100%;
+        height: 240px;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .leg-i {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.67rem;
+        color: var(--mid);
+      }
+      .leg-d {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* ── PREDICT ── */
+      .predict-wrap {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .predict-head {
+        padding: 24px 32px;
+        background: var(--ink);
+        color: #fff;
+      }
+      .predict-head h3 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .predict-head p {
+        font-size: 0.78rem;
+        opacity: 0.45;
+        line-height: 1.5;
+      }
+      .predict-form {
+        padding: 24px 32px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 14px;
+        align-items: end;
+        border-bottom: 1px solid var(--border);
+      }
+      @media (max-width: 640px) {
+        .predict-form {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .field label {
+        display: block;
+        font-size: 0.66rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--mid);
+        margin-bottom: 5px;
+      }
+      .field input {
+        width: 100%;
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 13px;
+        color: var(--ink);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.86rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .field input:focus {
+        border-color: var(--ink);
+        background: #fff;
+      }
+      .predict-result {
+        display: none;
+        padding: 26px 32px;
+      }
+      .pr-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+      .pr-emoji {
+        font-size: 2.4rem;
+      }
+      .pr-lbl {
+        font-size: 0.62rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--light);
+        margin-bottom: 2px;
+      }
+      .pr-name {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+      }
+      .pr-tag {
+        font-size: 0.78rem;
+        color: var(--mid);
+        font-style: italic;
+        margin-top: 2px;
+      }
+      .pr-why {
+        font-size: 0.82rem;
+        color: var(--mid);
+        line-height: 1.65;
+        padding: 13px 16px;
+        background: var(--cream);
+        border-radius: 10px;
+        margin-bottom: 16px;
+        border-left: 3px solid var(--gold);
+      }
+      .pr-do-lbl {
+        font-size: 0.62rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--light);
+        margin-bottom: 10px;
+      }
+      .pr-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      @media (max-width: 520px) {
+        .pr-actions {
+          grid-template-columns: 1fr;
+        }
+      }
+      .pr-action {
+        padding: 10px 13px;
+        background: var(--cream);
+        border-radius: 9px;
+        font-size: 0.78rem;
+        color: var(--mid);
+        line-height: 1.45;
+        border: 1px solid var(--border);
+      }
+      .pr-opp {
+        margin-top: 14px;
+        padding: 11px 16px;
+        border-radius: 9px;
+        background: var(--gold-pale);
+        border: 1px solid #ddd0a0;
+        font-size: 0.78rem;
+        color: #7a5e0a;
+        line-height: 1.5;
+      }
+      .pr-opp::before {
+        content: "💡 ";
+      }
+
+      /* ── EXPORT ── */
+      .export-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 22px 30px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+      }
+      .export-strip h4 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+      .export-strip p {
+        font-size: 0.77rem;
+        color: var(--mid);
+      }
+      .btn-ink {
+        background: var(--ink);
+        color: #fff;
+      }
+      .btn-ink:hover {
+        background: #2d2926;
+        transform: translateY(-1px);
+      }
+
+      /* ── FADE UP ── */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fu {
+        animation: fadeUp 0.5s ease both;
+      }
+      .fu1 {
+        animation-delay: 0.08s;
+      }
+      .fu2 {
+        animation-delay: 0.16s;
+      }
+      .fu3 {
+        animation-delay: 0.24s;
+      }
+      .fu4 {
+        animation-delay: 0.32s;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="prog"></div>
+
+    <nav>
+      <div>
+        <div class="logo">Shop<span>IQ</span></div>
+        <div class="nav-tag">Mall Customer Intelligence</div>
+      </div>
+      <span id="nav-status">No data loaded</span>
+    </nav>
+
+    <!-- HERO / UPLOAD -->
+    <div class="hero">
+      <div class="hero-eyebrow">Powered by Machine Learning</div>
+      <h1>Know your shoppers,<br /><em>grow your revenue</em></h1>
+      <p>
+        Upload your customer CSV and get plain-English segment insights — who
+        your shoppers are, what drives them, and exactly what your mall should
+        do differently.
+      </p>
+
+      <div class="upload-wrap">
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-in" accept=".csv,.xlsx,.xls" />
+          <span class="drop-icon">📋</span>
+          <div class="drop-title" id="drop-title">
+            Drop your CSV here, or click to browse
+          </div>
+          <div class="drop-hint">
+            Needs columns: Age · Annual Income (k$) · Spending Score (1-100)
+          </div>
+        </div>
+        <div class="file-chosen" id="file-chosen">
+          📄 <span id="file-name-lbl"></span>
+        </div>
+        <div class="upload-actions">
+          <button
+            class="btn btn-gold"
+            id="run-btn"
+            disabled
+            onclick="runAnalysis()"
+          >
+            Analyse Customers
+          </button>
+          <span class="sep-text">or</span>
+          <button class="btn btn-dark btn-sm" onclick="loadDemo()">
+            Try demo data →
+          </button>
+        </div>
+        <div class="err-box" id="err-box"></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <main id="dashboard" class="hidden">
+      <!-- K banner + insights -->
+      <div class="fu">
+        <div class="k-banner" id="k-banner" style="margin-bottom: 28px">
+          <div class="k-big" id="k-num">—</div>
+          <div class="k-text">
+            <h4 id="k-title"></h4>
+            <p id="k-desc"></p>
+          </div>
+        </div>
+        <div class="sec-label">What the data tells us</div>
+        <div class="sec-title">4 things to act on right now</div>
+        <div class="insight-list" id="insight-list"></div>
+      </div>
+
+      <!-- Segments -->
+      <div class="fu fu1">
+        <div class="sec-label">Your customer groups</div>
+        <div class="sec-title">Who's actually shopping here</div>
+        <div class="sec-desc">
+          Your customers fall into natural groups based on income and spending
+          habits. Each group thinks and buys differently — here's everything
+          your team needs to know.
+        </div>
+        <div class="seg-grid" id="seg-grid"></div>
+      </div>
+
+      <!-- Charts row 1 -->
+      <div class="fu fu2">
+        <div class="sec-label">Shopping patterns</div>
+        <div class="sec-title">Where the money is</div>
+        <div class="sec-desc">
+          Visuals to support planning decisions — promotions, layout, staffing,
+          and events.
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-hed">How large is each group?</div>
+            <div class="chart-sub">
+              Number of customers per segment — bigger bar means more shoppers
+            </div>
+            <div class="chart-box"><canvas id="bar-chart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hed">Income vs. spending behaviour</div>
+            <div class="chart-sub">
+              Each dot is a shopper — colour shows which group they belong to
+            </div>
+            <div class="chart-box"><canvas id="scatter-chart"></canvas></div>
+            <div class="leg" id="scatter-leg"></div>
+          </div>
+        </div>
+        <div class="chart-grid" style="margin-top: 18px">
+          <div class="chart-card">
+            <div class="chart-hed">Age spread of visitors</div>
+            <div class="chart-sub">
+              Which age groups are coming to your mall most often?
+            </div>
+            <div class="chart-box"><canvas id="age-chart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hed">Revenue potential per group</div>
+            <div class="chart-sub">
+              Income × spending score — higher means more value per customer
+            </div>
+            <div class="chart-box"><canvas id="val-chart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Silhouette chart — full width -->
+        <div class="chart-card" style="margin-top: 18px">
+          <div class="chart-hed">How the AI picked the number of groups</div>
+          <div class="chart-sub">
+            The system tested every possible number of groups (2–10) and chose
+            the one with the highest score. Higher bar = customers within each
+            group are more similar to each other and more different from the
+            others. The gold bar is the chosen number.
+          </div>
+          <div class="chart-box" style="height: 180px">
+            <canvas id="sil-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classify -->
+      <div class="fu fu3">
+        <div class="sec-label">Customer lookup</div>
+        <div class="sec-title">Who is this shopper?</div>
+        <div class="sec-desc">
+          Enter a customer's basic details to instantly find which group they
+          belong to — and get tailored recommendations for how to serve them.
+        </div>
+        <div class="predict-wrap">
+          <div class="predict-head">
+            <h3>Classify a customer</h3>
+            <p>
+              Enter age, annual income and spending score to identify their
+              segment.
+            </p>
+          </div>
+          <div class="predict-form">
+            <div class="field">
+              <label>Age</label
+              ><input
+                id="in-age"
+                type="number"
+                placeholder="e.g. 35"
+                min="1"
+                max="100"
+              />
+            </div>
+            <div class="field">
+              <label>Annual Income (k$)</label
+              ><input id="in-inc" type="number" placeholder="e.g. 60" min="1" />
+            </div>
+            <div class="field">
+              <label>Spending Score (1–100)</label
+              ><input
+                id="in-spd"
+                type="number"
+                placeholder="e.g. 72"
+                min="1"
+                max="100"
+              />
+            </div>
+            <button class="btn btn-ink" onclick="classify()">
+              Find group →
+            </button>
+          </div>
+          <div class="predict-result" id="predict-result"></div>
+        </div>
+      </div>
+
+      <!-- Export -->
+      <div class="fu fu4">
+        <div class="export-strip">
+          <div>
+            <h4>Download segmented customer list</h4>
+            <p>
+              Full dataset with each customer's segment label — ready for your
+              CRM or marketing team.
+            </p>
+          </div>
+          <button class="btn btn-ink" onclick="exportCSV()">
+            ⬇ Download CSV
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const API = ""; // Flask serves both frontend and API — always relative
+      let CH = {},
+        LAST = null,
+        DEMO = false;
+
+      // ── File select ────────────────────────────────────────────
+      const dz = document.getElementById("drop-zone");
+      dz.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dz.classList.add("drag");
+      });
+      dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("drag");
+        const f = e.dataTransfer.files[0];
+        if (f) {
+          document.getElementById("file-in").files = e.dataTransfer.files;
+          pickFile(f);
+        }
+      });
+      document.getElementById("file-in").addEventListener("change", (e) => {
+        if (e.target.files[0]) pickFile(e.target.files[0]);
+      });
+      function pickFile(f) {
+        document.getElementById("drop-title").textContent = f.name;
+        document.getElementById("file-name-lbl").textContent = f.name;
+        document.getElementById("file-chosen").classList.add("show");
+        document.getElementById("run-btn").disabled = false;
+        hideErr();
+      }
+
+      // ── Progress bar ────────────────────────────────────────────
+      function startProg() {
+        const b = document.getElementById("prog");
+        b.style.display = "block";
+        b.style.width = "0";
+        setTimeout(() => (b.style.width = "70%"), 30);
+      }
+      function endProg() {
+        const b = document.getElementById("prog");
+        b.style.width = "100%";
+        setTimeout(() => {
+          b.style.display = "none";
+          b.style.width = "0";
+        }, 400);
+      }
+      function showErr(m) {
+        const e = document.getElementById("err-box");
+        e.innerHTML = m;
+        e.classList.add("show");
+      }
+      function hideErr() {
+        document.getElementById("err-box").classList.remove("show");
+      }
+      function setStatus(t, live) {
+        const s = document.getElementById("nav-status");
+        s.textContent = t;
+        s.className = live ? "live" : "";
+      }
+
+      // ── Run ─────────────────────────────────────────────────────
+      async function runAnalysis() {
+        const f = document.getElementById("file-in").files[0];
+        if (!f) return;
+        DEMO = false;
+        document.getElementById("run-btn").disabled = true;
+        document.getElementById("run-btn").textContent = "Analysing…";
+        startProg();
+        hideErr();
+        const fd = new FormData();
+        fd.append("file", f);
+        try {
+          const res = await fetch(`${API}/analyze`, {
+            method: "POST",
+            body: fd,
+          });
+          const d = await res.json();
+          if (!res.ok) throw new Error(d.error || `Error ${res.status}`);
+          render(d);
+          setStatus(`${d.total} customers · ${d.best_k} segments`, true);
+        } catch (e) {
+          const hint =
+            e.message.includes("fetch") || e.message.includes("Failed")
+              ? `<br><br>Cannot reach the server. Make sure you opened <strong>http://localhost:5000</strong> (not the file directly).<br>Run: <code style="background:#3a2020;padding:2px 6px;border-radius:4px">python app.py</code>`
+              : "";
+          showErr(`<strong>Error:</strong> ${e.message}${hint}`);
+        } finally {
+          endProg();
+          document.getElementById("run-btn").disabled = false;
+          document.getElementById("run-btn").textContent = "Analyse Customers";
+        }
+      }
+
+      // ── Render ──────────────────────────────────────────────────
+      function render(d) {
+        LAST = d;
+        const {
+          segments,
+          insights,
+          age_buckets,
+          scatter,
+          seg_map,
+          best_k,
+          best_sil,
+          k_rows,
+        } = d;
+
+        // K banner
+        document.getElementById("k-num").textContent = best_k;
+        document.getElementById("k-title").textContent =
+          `The AI found ${best_k} natural customer groups in your data`;
+        document.getElementById("k-desc").textContent =
+          `Tested every grouping from 2 to 10. Score ${best_sil.toFixed(2)} at k=${best_k} was the best — meaning shoppers within each group are as similar as possible, and as different as possible from other groups.`;
+
+        // Insights
+        document.getElementById("insight-list").innerHTML = insights
+          .map(
+            (t, i) => `
+    <div class="insight-item">
+      <div class="insight-n">${i + 1}</div>
+      <div class="insight-txt">${t.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</div>
+    </div>`,
+          )
+          .join("");
+
+        // Segment cards
+        document.getElementById("seg-grid").innerHTML = segments
+          .map(
+            (s) => `
+    <div class="seg-card">
+      <div class="seg-bar" style="background:${s.color}"></div>
+      <div class="seg-top">
+        <div class="seg-row">
+          <div class="seg-emoji">${s.emoji}</div>
+          <div style="text-align:right">
+            <div class="seg-pct" style="color:${s.color}">${s.pct}%</div>
+            <div class="seg-pct-lbl">of shoppers</div>
+          </div>
+        </div>
+        <div class="seg-name">${s.name}</div>
+        <div class="seg-tagline">${s.tagline}</div>
+      </div>
+      <div class="seg-stats">
+        <div class="seg-stat"><div class="seg-stat-v">${s.count}</div><div class="seg-stat-l">Customers</div></div>
+        <div class="seg-stat"><div class="seg-stat-v">$${s.avg_income}k</div><div class="seg-stat-l">Avg Income</div></div>
+        <div class="seg-stat"><div class="seg-stat-v">${s.avg_spending}</div><div class="seg-stat-l">Spend Score</div></div>
+      </div>
+      <div class="seg-body">
+        <div class="seg-why" style="border-left-color:${s.color}">${s.why}</div>
+        <div class="seg-do-lbl">What your mall should do</div>
+        ${s.actions.map((a) => `<div class="seg-action"><div class="seg-adot" style="background:${s.color}"></div><span>${a}</span></div>`).join("")}
+      </div>
+      <div class="seg-foot">
+        <div><div class="seg-foot-lbl">⚠ Risk</div><div class="seg-foot-val">${s.risk}</div></div>
+        <div><div class="seg-foot-lbl">📈 Opportunity</div><div class="seg-foot-val">${s.opportunity}</div></div>
+      </div>
+    </div>`,
+          )
+          .join("");
+
+        const gc = "#EDE8DE",
+          tc = "#9E9890";
+        const baseScale = (xl = "", yl = "") => ({
+          x: {
+            title: { display: !!xl, text: xl, color: tc, font: { size: 10 } },
+            grid: { color: gc },
+            ticks: { color: tc, font: { size: 10 } },
+          },
+          y: {
+            title: { display: !!yl, text: yl, color: tc, font: { size: 10 } },
+            grid: { color: gc },
+            ticks: { color: tc, font: { size: 10 } },
+          },
+        });
+
+        // Bar
+        mkChart(
+          "bar-chart",
+          "bar",
+          {
+            labels: segments.map((s) => s.name),
+            datasets: [
+              {
+                data: segments.map((s) => s.count),
+                backgroundColor: segments.map((s) => s.color + "cc"),
+                borderRadius: 7,
+                borderSkipped: false,
+              },
+            ],
+          },
+          {
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) =>
+                    `${c.raw} shoppers (${segments[c.dataIndex].pct}%)`,
+                },
+              },
+            },
+            scales: {
+              x: {
+                grid: { color: gc },
+                ticks: { color: tc, font: { size: 10 }, maxRotation: 15 },
+              },
+              y: {
+                grid: { color: gc },
+                ticks: { color: tc, font: { size: 10 } },
+              },
+            },
+          },
+        );
+
+        // Scatter
+        const byName = {};
+        segments.forEach((s) => {
+          byName[s.name] = { color: s.color, pts: [] };
+        });
+        scatter.forEach((p) => {
+          const n = seg_map[String(p.s)];
+          if (byName[n]) byName[n].pts.push({ x: p.x, y: p.y });
+        });
+        mkChart(
+          "scatter-chart",
+          "scatter",
+          {
+            datasets: Object.entries(byName).map(([name, { color, pts }]) => ({
+              label: name,
+              data: pts,
+              backgroundColor: color + "88",
+              borderColor: color,
+              borderWidth: 1,
+              pointRadius: 3.5,
+              pointHoverRadius: 5,
+            })),
+          },
+          {
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => `Income $${c.raw.x}k · Score ${c.raw.y}`,
+                },
+              },
+            },
+            scales: baseScale("Annual Income (k$)", "Spending Score"),
+          },
+        );
+        document.getElementById("scatter-leg").innerHTML = segments
+          .map(
+            (s) =>
+              `<div class="leg-i"><div class="leg-d" style="background:${s.color}"></div>${s.name}</div>`,
+          )
+          .join("");
+
+        // Age
+        mkChart(
+          "age-chart",
+          "bar",
+          {
+            labels: Object.keys(age_buckets),
+            datasets: [
+              {
+                data: Object.values(age_buckets),
+                backgroundColor: [
+                  "#B8860B",
+                  "#2B5BA8",
+                  "#C0392B",
+                  "#1A7A4A",
+                  "#6B3FA0",
+                ].map((c) => c + "cc"),
+                borderRadius: 7,
+                borderSkipped: false,
+              },
+            ],
+          },
+          {
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                grid: { color: gc },
+                ticks: { color: tc, font: { size: 10 } },
+              },
+              y: {
+                grid: { color: gc },
+                ticks: { color: tc, font: { size: 10 } },
+              },
+            },
+          },
+        );
+
+        // Value
+        mkChart(
+          "val-chart",
+          "bar",
+          {
+            labels: segments.map((s) => s.name),
+            datasets: [
+              {
+                data: segments.map(
+                  (s) => +((s.avg_income * s.avg_spending) / 100).toFixed(1),
+                ),
+                backgroundColor: segments.map((s) => s.color + "cc"),
+                borderRadius: 7,
+                borderSkipped: false,
+              },
+            ],
+          },
+          {
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (c) => `Value score: ${c.raw}` } },
+            },
+            scales: {
+              x: {
+                grid: { color: gc },
+                ticks: { color: tc, font: { size: 10 }, maxRotation: 15 },
+              },
+              y: {
+                grid: { color: gc },
+                ticks: { color: tc, font: { size: 10 } },
+              },
+            },
+          },
+        );
+
+        // Silhouette
+        const ks = k_rows.map((r) => r.k);
+        const sils = k_rows.map((r) => r.sil);
+        mkChart(
+          "sil-chart",
+          "bar",
+          {
+            labels: ks.map((k) => `${k} groups`),
+            datasets: [
+              {
+                data: sils,
+                backgroundColor: ks.map((k) =>
+                  k === best_k ? "#B8860B" : "#D6CEBC",
+                ),
+                borderRadius: 6,
+                borderSkipped: false,
+              },
+            ],
+          },
+          {
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) =>
+                    `Score: ${c.raw}${ks[c.dataIndex] === best_k ? " ← AI chose this" : ""}`,
+                },
+              },
+            },
+            scales: {
+              x: {
+                grid: { color: gc },
+                ticks: { color: tc, font: { size: 10 } },
+              },
+              y: {
+                min: Math.max(0, Math.min(...sils) - 0.04),
+                grid: { color: gc },
+                ticks: { color: tc, font: { size: 10 } },
+              },
+            },
+          },
+        );
+
+        document.getElementById("dashboard").classList.remove("hidden");
+        document
+          .getElementById("dashboard")
+          .scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function mkChart(id, type, data, options) {
+        if (CH[id]) CH[id].destroy();
+        CH[id] = new Chart(document.getElementById(id).getContext("2d"), {
+          type,
+          data,
+          options: { responsive: true, maintainAspectRatio: false, ...options },
+        });
+      }
+
+      // ── Classify ────────────────────────────────────────────────
+      async function classify() {
+        const age = +document.getElementById("in-age").value;
+        const inc = +document.getElementById("in-inc").value;
+        const spd = +document.getElementById("in-spd").value;
+        if (!age || !inc || !spd) {
+          alert("Please fill in all three fields.");
+          return;
+        }
+
+        let result;
+        if (DEMO) {
+          const mi = 60,
+            ms = 50;
+          const name =
+            inc >= mi && spd >= ms
+              ? "VIP Shoppers"
+              : inc >= mi && spd < ms
+                ? "Careful Spenders"
+                : inc < mi && spd >= ms
+                  ? "Trend Chasers"
+                  : "Occasional Visitors";
+          const s =
+            LAST.segments.find((s) => s.name === name) || LAST.segments[0];
+          result = s;
+        } else {
+          try {
+            const res = await fetch(`${API}/predict`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ age, income: inc, spending: spd }),
+            });
+            result = await res.json();
+            if (result.error) throw new Error(result.error);
+          } catch (e) {
+            alert(e.message);
+            return;
+          }
+        }
+
+        const pr = document.getElementById("predict-result");
+        pr.style.display = "block";
+        pr.innerHTML = `
+    <div class="pr-head">
+      <div class="pr-emoji">${result.emoji}</div>
+      <div>
+        <div class="pr-lbl">This customer is a</div>
+        <div class="pr-name" style="color:${result.color}">${result.name}</div>
+        <div class="pr-tag">${result.tagline}</div>
+      </div>
+    </div>
+    <div class="pr-why">${result.why}</div>
+    <div class="pr-do-lbl">Recommended actions for this customer</div>
+    <div class="pr-actions">${result.actions.map((a) => `<div class="pr-action">→ ${a}</div>`).join("")}</div>
+    <div class="pr-opp">${result.opportunity}</div>`;
+      }
+
+      // ── Export ──────────────────────────────────────────────────
+      async function exportCSV() {
+        if (DEMO) {
+          alert("Demo mode — export is available after uploading real data.");
+          return;
+        }
+        try {
+          const res = await fetch(`${API}/export`);
+          const d = await res.json();
+          if (d.error) throw new Error(d.error);
+          const bytes = atob(d.data),
+            arr = new Uint8Array(bytes.length);
+          for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+          const url = URL.createObjectURL(
+            new Blob([arr], { type: "text/csv" }),
+          );
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = d.filename;
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (e) {
+          alert(e.message);
+        }
+      }
+
+      // ── Demo mode ────────────────────────────────────────────────
+      function loadDemo() {
+        DEMO = true;
+        const colors = [
+          "#B8860B",
+          "#2B5BA8",
+          "#C0392B",
+          "#1A7A4A",
+          "#6B3FA0",
+          "#0E7490",
+        ];
+        const emojis = ["👑", "💼", "🔥", "🛒", "⚖️", "💎"];
+        const names = [
+          "VIP Shoppers",
+          "Careful Spenders",
+          "Trend Chasers",
+          "Occasional Visitors",
+          "Balanced Regulars",
+          "High-Value Regulars",
+        ];
+        const taglines = [
+          "Your highest-value customers",
+          "High income but hard to convince",
+          "Enthusiastic spenders on a budget",
+          "Value-seekers who need a reason to return",
+          "Your reliable middle-ground shoppers",
+          "Mid-tier earners with premium habits",
+        ];
+        const why = [
+          "High income, high spending. They buy premium brands and respond to exclusivity.",
+          "They earn well but spend cautiously. Research-driven buyers who need trust before they commit.",
+          "Lower income but high spending enthusiasm. Impulse buyers driven by trends, deals, and FOMO.",
+          "Lower income and spending. They come for essentials and only splurge on genuine deals.",
+          "Middle income, middle spending. Broad tastes, predictable patterns, family-oriented visits.",
+          "Above-average income and spending — consistent, reliable, and growing in purchasing power.",
+        ];
+        const actions = [
+          [
+            "Create a VIP loyalty tier with early access",
+            "Host private preview events before launches",
+            "Send personalised birthday offers",
+            "Expand premium brand range",
+          ],
+          [
+            "Offer quality guarantees and free returns",
+            "Lead with value-for-money messaging",
+            'Curate trusted "best of" collections',
+            "Share comparison guides and reviews",
+          ],
+          [
+            "Place trending items at mall entrances",
+            "Run time-limited flash sales",
+            "Create social-media-friendly displays",
+            "Offer buy-now-pay-later options",
+          ],
+          [
+            "Build a value zone with everyday essentials",
+            "Introduce a stamp-card loyalty scheme",
+            "Run weekend family bundle deals",
+            "Minimise friction: short queues, easy parking",
+          ],
+          [
+            "Run seasonal campaigns tied to school terms",
+            "Bundle across fashion, home, and food",
+            "Weekend entertainment: live music and markets",
+            "A mid-tier loyalty card keeps them engaged",
+          ],
+          [
+            "Create a mid-tier loyalty level",
+            "Offer early sale access",
+            "Cross-sell into premium categories",
+            "Personalised email recommendations",
+          ],
+        ];
+        const risk = [
+          "They leave silently if unrecognised.",
+          "Pressure selling drives them away permanently.",
+          "One poor experience breaks the spell.",
+          "One inconvenient visit means they won't return.",
+          "Boredom — a stale mall loses them to competitors.",
+          "They'll switch to whichever mall values them more.",
+        ];
+        const opps = [
+          "Highest ROI per customer — one upsell campaign outperforms mass promotions.",
+          "Earn their trust once and they become loyal long-term regulars.",
+          "Highest footfall drivers — perfect for viral campaigns.",
+          "Largest volume group — consistent small spends add up.",
+          "Most stable revenue base — ideal for testing new concepts.",
+          "Easiest group to upgrade to VIP with one good campaign.",
+        ];
+
+        const pts = [];
+        const inc_spd = [
+          [88, 82],
+          [90, 17],
+          [57, 48],
+          [25, 77],
+          [26, 20],
+          [55, 50],
+        ];
+        const counts = [39, 33, 45, 21, 35, 27];
+        counts.forEach((n, k) => {
+          for (let i = 0; i < n; i++)
+            pts.push({
+              x: +(inc_spd[k][0] + (Math.random() - 0.5) * 20).toFixed(1),
+              y: +(inc_spd[k][1] + (Math.random() - 0.5) * 20).toFixed(1),
+              s: k,
+            });
+        });
+        const total = pts.length;
+        const segments = names
+          .map((name, k) => ({
+            id: k,
+            name,
+            emoji: emojis[k],
+            color: colors[k],
+            tagline: taglines[k],
+            why: why[k],
+            actions: actions[k],
+            risk: risk[k],
+            opportunity: opps[k],
+            count: counts[k],
+            pct: +((counts[k] / total) * 100).toFixed(1),
+            avg_age: [33, 45, 26, 45, 38, 29][k],
+            avg_income: inc_spd[k][0],
+            avg_spending: inc_spd[k][1],
+          }))
+          .sort((a, b) => b.count - a.count);
+
+        const k_rows = [];
+        const sils = [0.32, 0.36, 0.4, 0.42, 0.43, 0.38, 0.4, 0.39, 0.37];
+        for (let i = 0; i < 9; i++)
+          k_rows.push({ k: i + 2, sil: sils[i], inertia: 400 - i * 35 });
+
+        const d = {
+          segments,
+          total,
+          best_k: 6,
+          best_sil: 0.43,
+          k_rows,
+          seg_map: {
+            0: "VIP Shoppers",
+            1: "Careful Spenders",
+            2: "Trend Chasers",
+            3: "Occasional Visitors",
+            4: "Balanced Regulars",
+            5: "High-Value Regulars",
+          },
+          scatter: pts,
+          age_buckets: {
+            "Under 25": 32,
+            "25–35": 58,
+            "36–45": 50,
+            "46–55": 40,
+            "55+": 20,
+          },
+          insights: [
+            `**${segments[0].name}** is your largest group at ${segments[0].pct}% of shoppers — build your core mall experience around them.`,
+            `**VIP Shoppers** generate the most revenue per visit — their satisfaction should be your top priority.`,
+            `**Careful Spenders** are your biggest untapped opportunity — the right campaign could significantly grow their spend.`,
+            `The data naturally splits into **6 distinct customer groups** — that's the statistically optimal number for this dataset.`,
+          ],
+        };
+        setStatus(`Demo data · ${d.best_k} segments`, true);
+        render(d);
+      }
+    </script>
+  </body>
+</html>
